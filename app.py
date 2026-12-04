@@ -62,8 +62,8 @@ def classify(image, bundle):
     return label, probs[label], probs
 
 
-def detect(image, yolo, conf):
-    res = yolo.predict(image, conf=conf, imgsz=YOLO_IMGSZ, verbose=False)[0]  # PIL input is treated as RGB
+def detect(image, yolo, conf, imgsz):
+    res = yolo.predict(image, conf=conf, imgsz=imgsz, verbose=False)[0]  # PIL input is treated as RGB
     annotated = res.plot()[:, :, ::-1]  # BGR -> RGB
     rows = [
         {"class": res.names[int(b.cls)], "confidence": round(float(b.conf), 3)}
@@ -95,9 +95,14 @@ if not modes:
 
 with st.sidebar:
     mode = st.radio("Mode", modes)
-    conf_thr = 0.25
+    conf_thr, det_size = 0.25, YOLO_IMGSZ
     if yolo_model:
         conf_thr = st.slider("Detection confidence threshold", 0.05, 0.95, 0.25, 0.05)
+        det_size = st.select_slider(
+            "Detection input size (larger helps small, distant objects)",
+            options=[416, 640, 960, 1280],
+            value=YOLO_IMGSZ,
+        )
     else:
         st.caption(f"Detection is off: {YOLO_PATH} not found or ultralytics not installed.")
     if cls_bundle:
@@ -128,7 +133,7 @@ with right:
         )
 
     if mode in ("Detection (YOLOv8)", "Both"):
-        annotated, table = detect(image, yolo_model, conf_thr)
+        annotated, table = detect(image, yolo_model, conf_thr, det_size)
         st.subheader("Detection")
         st.image(annotated, use_container_width=True)
         if table.empty:
