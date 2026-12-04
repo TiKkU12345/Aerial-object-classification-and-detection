@@ -1,0 +1,9 @@
+torch>=2.2
+torchvision>=0.17
+streamlit>=1.36
+pillow
+numpy
+pandas
+scikit-learn
+matplotlib
+ultralytics>=8.2

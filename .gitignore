@@ -1,0 +1,9 @@
+data/
+runs/
+outputs/
+__pycache__/
+*.pyc
+notebooks/models.py
+models/*.pt
+!models/.gitkeep
+.ipynb_checkpoints/
