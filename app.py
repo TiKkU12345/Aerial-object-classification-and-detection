@@ -15,8 +15,10 @@ from torchvision import transforms
 
 from models import build_model
 
-CLS_PATH = Path("models/best_classifier.pt")
-YOLO_PATH = Path("models/yolov8_best.pt")
+BASE_DIR = Path(__file__).resolve().parent
+
+CLS_PATH = BASE_DIR / "models" / "best_classifier.pt"
+YOLO_PATH = BASE_DIR / "models" / "yolov8_best.pt"
 YOLO_IMGSZ = 416  # same size the detector was trained at
 UNCERTAIN_BELOW = 0.70  # below this confidence we tell the user not to trust the label
 
@@ -44,12 +46,20 @@ def load_classifier():
 @st.cache_resource
 def load_yolo():
     if not YOLO_PATH.exists():
+        st.warning(f"YOLO weights not found: {YOLO_PATH}")
         return None
+
     try:
         from ultralytics import YOLO
-    except ImportError:
+        return YOLO(str(YOLO_PATH))
+
+    except ImportError as e:
+        st.error(f"Ultralytics is not installed: {e}")
         return None
-    return YOLO(str(YOLO_PATH))
+
+    except Exception as e:
+        st.error(f"YOLO model loading failed: {e}")
+        return None
 
 
 def classify(image, bundle):
